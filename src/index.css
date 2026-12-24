@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #090B0E;
+  --color-surface: #11141B;
+  --color-surface-elevated: #161A23;
+  --color-border-subtle: #1E2430;
+  --color-btc: #F7931A;
+  --color-btc-hover: #FF9F2E;
+  --color-emerald-accent: #10B981;
+  --color-ink: #F8FAFC;
+  --color-ink-muted: #94A3B8;
+  --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-mono: "Poppins", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #090B0E;
+    color: #F8FAFC;
+    font-family: "Poppins", system-ui, -apple-system, sans-serif;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #090B0E;
+    color: #F8FAFC;
+    font-family: "Poppins", system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Detalhes neon sutis */
+.neon-amber-border {
+  border-color: rgba(247, 147, 26, 0.55);
+  box-shadow: 0 0 0 1px rgba(247, 147, 26, 0.16), 0 0 24px -6px rgba(247, 147, 26, 0.35);
+}
+
+.neon-amber-btn {
+  box-shadow: 0 0 18px -4px rgba(247, 147, 26, 0.55);
+}
+
+.neon-amber-btn:hover {
+  box-shadow: 0 0 24px -2px rgba(247, 147, 26, 0.72);
+}
+
+.neon-amber-text {
+  text-shadow: 0 0 14px rgba(247, 147, 26, 0.48);
+}
+
+.neon-emerald-text {
+  text-shadow: 0 0 12px rgba(16, 185, 129, 0.48);
+}
+
+.neon-emerald-bar {
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+}
+
+.glass-panel {
+  background-color: rgba(17, 20, 27, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Scrollbar sutil no tema obsidian */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090B0E;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1E2430;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2D3648;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}

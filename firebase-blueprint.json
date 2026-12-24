@@ -1,0 +1,177 @@
+{
+  "entities": {
+    "ExchangeConfig": {
+      "title": "ExchangeConfig",
+      "description": "Configuração editável de uma corretora no Radar das Corretoras.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "tickerKey": {
+          "type": "string",
+          "enum": ["binance", "mercadobitcoin", "foxbit", "bitso", "novadax", "coingecko"]
+        },
+        "makerFeePct": { "type": "number" },
+        "takerFeePct": { "type": "number" },
+        "spreadEstimatePct": { "type": "number" },
+        "withdrawFeeBtc": { "type": "number" },
+        "withdrawFeeBrlFixed": { "type": "number" },
+        "supportsLightning": { "type": "boolean" },
+        "lightningFeeSats": { "type": "number" },
+        "depositMethod": { "type": "string", "maxLength": 40 },
+        "signupUrl": { "type": "string", "maxLength": 300 },
+        "notes": { "type": "string", "maxLength": 240 },
+        "active": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "tickerKey",
+        "makerFeePct",
+        "takerFeePct",
+        "spreadEstimatePct",
+        "withdrawFeeBtc",
+        "withdrawFeeBrlFixed",
+        "supportsLightning",
+        "lightningFeeSats",
+        "depositMethod",
+        "signupUrl",
+        "notes",
+        "active",
+        "order",
+        "updatedAt"
+      ]
+    },
+    "P2PPlatform": {
+      "title": "P2PPlatform",
+      "description": "Configuração editável de uma plataforma ou método P2P no Fora do Radar.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "profileTag": { "type": "string", "maxLength": 60 },
+        "privacyLevel": { "type": "number" },
+        "spreadPct": { "type": "number" },
+        "complexity": { "type": "string", "enum": ["Fácil", "Médio", "Avançado"] },
+        "acceptsPix": { "type": "boolean" },
+        "noKyc": { "type": "boolean" },
+        "beginnerFriendly": { "type": "boolean" },
+        "paymentMethods": { "type": "array" },
+        "steps": { "type": "array" },
+        "officialUrl": { "type": "string", "maxLength": 300 },
+        "active": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "profileTag",
+        "privacyLevel",
+        "spreadPct",
+        "complexity",
+        "acceptsPix",
+        "noKyc",
+        "beginnerFriendly",
+        "paymentMethods",
+        "steps",
+        "officialUrl",
+        "active",
+        "order",
+        "updatedAt"
+      ]
+    },
+    "DcaConfig": {
+      "title": "DcaConfig",
+      "description": "Pesos, faixas, multiplicadores e aviso semanal do DCA Turbo.",
+      "type": "object",
+      "properties": {
+        "weightMayer": { "type": "number" },
+        "weightRsi": { "type": "number" },
+        "weightDrawdown": { "type": "number" },
+        "weightFearGreed": { "type": "number" },
+        "zone1Label": { "type": "string", "maxLength": 60 },
+        "zone1Mult": { "type": "number" },
+        "zone2Label": { "type": "string", "maxLength": 60 },
+        "zone2Mult": { "type": "number" },
+        "zone3Label": { "type": "string", "maxLength": 60 },
+        "zone3Mult": { "type": "number" },
+        "zone4Label": { "type": "string", "maxLength": 60 },
+        "zone4Mult": { "type": "number" },
+        "zone4MultMax": { "type": "number" },
+        "weeklyMessage": { "type": "string", "maxLength": 400 },
+        "weeklyMessageAuthor": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "weightMayer",
+        "weightRsi",
+        "weightDrawdown",
+        "weightFearGreed",
+        "zone1Label",
+        "zone1Mult",
+        "zone2Label",
+        "zone2Mult",
+        "zone3Label",
+        "zone3Mult",
+        "zone4Label",
+        "zone4Mult",
+        "zone4MultMax",
+        "weeklyMessage",
+        "weeklyMessageAuthor",
+        "updatedAt"
+      ]
+    },
+    "DcaSnapshot": {
+      "title": "DcaSnapshot",
+      "description": "Registro diário real da Nota DCA Turbo.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "score": { "type": "number" },
+        "mayer": { "type": "number" },
+        "rsi14": { "type": "number" },
+        "drawdownPct": { "type": "number" },
+        "fearGreed": { "type": "number" },
+        "priceBrl": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "score", "mayer", "rsi14", "drawdownPct", "fearGreed", "priceBrl", "updatedAt"]
+    },
+    "AuthorizedUser": {
+      "title": "AuthorizedUser",
+      "description": "Controle de acesso de alunos do Mestre do Bitcoin.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "name": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["active", "expired"] },
+        "planType": { "type": "string", "enum": ["annual", "lifetime"] },
+        "expiresAt": { "type": "string", "maxLength": 40 },
+        "source": { "type": "string", "enum": ["manual", "hotmart", "kiwify", "greenn"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "status", "planType", "expiresAt", "source", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/exchanges/{exchangeId}": {
+      "schema": { "$ref": "#/entities/ExchangeConfig" },
+      "description": "Corretoras configuráveis do Radar das Corretoras."
+    },
+    "/p2pPlatforms/{platformId}": {
+      "schema": { "$ref": "#/entities/P2PPlatform" },
+      "description": "Plataformas P2P configuráveis do Fora do Radar."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/DcaConfig" },
+      "description": "Configuração global do DCA Turbo e mensagem semanal."
+    },
+    "/dcaHistory/{dateId}": {
+      "schema": { "$ref": "#/entities/DcaSnapshot" },
+      "description": "Histórico diário da Nota DCA Turbo."
+    },
+    "/authorizedUsers/{emailKey}": {
+      "schema": { "$ref": "#/entities/AuthorizedUser" },
+      "description": "Lista de alunos autorizados (PII restrita ao dono e admin)."
+    }
+  }
+}

@@ -1,0 +1,236 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Default-deny catch-all safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Global Hardened Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'atlasfxoperacional2026@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isSafeUrl(url) {
+      return url is string && url.size() <= 300 && (url == '' || url.matches('^https://.*'));
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidExchange(data) {
+      return data.keys().hasAll([
+          'name', 'tickerKey', 'makerFeePct', 'takerFeePct', 'spreadEstimatePct',
+          'withdrawFeeBtc', 'withdrawFeeBrlFixed', 'supportsLightning',
+          'lightningFeeSats', 'depositMethod', 'signupUrl', 'notes', 'active', 'order', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'tickerKey', 'makerFeePct', 'takerFeePct', 'spreadEstimatePct',
+          'withdrawFeeBtc', 'withdrawFeeBrlFixed', 'supportsLightning',
+          'lightningFeeSats', 'depositMethod', 'signupUrl', 'notes', 'active', 'order', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        data.tickerKey in ['binance', 'mercadobitcoin', 'foxbit', 'bitso', 'novadax', 'coingecko'] &&
+        data.makerFeePct is number && data.makerFeePct >= 0 && data.makerFeePct <= 25 &&
+        data.takerFeePct is number && data.takerFeePct >= 0 && data.takerFeePct <= 25 &&
+        data.spreadEstimatePct is number && data.spreadEstimatePct >= 0 && data.spreadEstimatePct <= 25 &&
+        data.withdrawFeeBtc is number && data.withdrawFeeBtc >= 0 && data.withdrawFeeBtc <= 0.05 &&
+        data.withdrawFeeBrlFixed is number && data.withdrawFeeBrlFixed >= 0 && data.withdrawFeeBrlFixed <= 1000 &&
+        data.supportsLightning is bool &&
+        data.lightningFeeSats is number && data.lightningFeeSats >= 0 && data.lightningFeeSats <= 100000 &&
+        data.depositMethod is string && data.depositMethod.size() <= 40 &&
+        isSafeUrl(data.signupUrl) &&
+        data.notes is string && data.notes.size() <= 240 &&
+        data.active is bool &&
+        data.order is number && data.order >= 0 && data.order <= 1000 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidP2PPlatform(data) {
+      return data.keys().hasAll([
+          'name', 'profileTag', 'privacyLevel', 'spreadPct', 'complexity',
+          'acceptsPix', 'noKyc', 'beginnerFriendly', 'paymentMethods', 'steps',
+          'officialUrl', 'active', 'order', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'profileTag', 'privacyLevel', 'spreadPct', 'complexity',
+          'acceptsPix', 'noKyc', 'beginnerFriendly', 'paymentMethods', 'steps',
+          'officialUrl', 'active', 'order', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        data.profileTag is string && data.profileTag.size() <= 60 &&
+        data.privacyLevel is number && data.privacyLevel >= 1 && data.privacyLevel <= 5 &&
+        data.spreadPct is number && data.spreadPct >= -5 && data.spreadPct <= 35 &&
+        data.complexity in ['Fácil', 'Médio', 'Avançado'] &&
+        data.acceptsPix is bool &&
+        data.noKyc is bool &&
+        data.beginnerFriendly is bool &&
+        data.paymentMethods is list && data.paymentMethods.size() <= 10 &&
+        (data.paymentMethods.size() == 0 || (data.paymentMethods[0] is string && data.paymentMethods[0].size() <= 40)) &&
+        data.steps is list && data.steps.size() <= 6 &&
+        (data.steps.size() == 0 || (data.steps[0] is string && data.steps[0].size() <= 260)) &&
+        isSafeUrl(data.officialUrl) &&
+        data.active is bool &&
+        data.order is number && data.order >= 0 && data.order <= 1000 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidDcaConfig(data) {
+      return data.keys().hasAll([
+          'weightMayer', 'weightRsi', 'weightDrawdown', 'weightFearGreed',
+          'zone1Label', 'zone1Mult', 'zone2Label', 'zone2Mult',
+          'zone3Label', 'zone3Mult', 'zone4Label', 'zone4Mult', 'zone4MultMax',
+          'weeklyMessage', 'weeklyMessageAuthor', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'weightMayer', 'weightRsi', 'weightDrawdown', 'weightFearGreed',
+          'zone1Label', 'zone1Mult', 'zone2Label', 'zone2Mult',
+          'zone3Label', 'zone3Mult', 'zone4Label', 'zone4Mult', 'zone4MultMax',
+          'weeklyMessage', 'weeklyMessageAuthor', 'updatedAt'
+        ]) &&
+        data.weightMayer is number && data.weightMayer >= 0 && data.weightMayer <= 100 &&
+        data.weightRsi is number && data.weightRsi >= 0 && data.weightRsi <= 100 &&
+        data.weightDrawdown is number && data.weightDrawdown >= 0 && data.weightDrawdown <= 100 &&
+        data.weightFearGreed is number && data.weightFearGreed >= 0 && data.weightFearGreed <= 100 &&
+        data.zone1Label is string && data.zone1Label.size() <= 60 &&
+        data.zone1Mult is number && data.zone1Mult >= 0 && data.zone1Mult <= 10 &&
+        data.zone2Label is string && data.zone2Label.size() <= 60 &&
+        data.zone2Mult is number && data.zone2Mult >= 0 && data.zone2Mult <= 10 &&
+        data.zone3Label is string && data.zone3Label.size() <= 60 &&
+        data.zone3Mult is number && data.zone3Mult >= 0 && data.zone3Mult <= 10 &&
+        data.zone4Label is string && data.zone4Label.size() <= 60 &&
+        data.zone4Mult is number && data.zone4Mult >= 0 && data.zone4Mult <= 10 &&
+        data.zone4MultMax is number && data.zone4MultMax >= 0 && data.zone4MultMax <= 10 &&
+        data.weeklyMessage is string && data.weeklyMessage.size() <= 400 &&
+        data.weeklyMessageAuthor is string && data.weeklyMessageAuthor.size() <= 60 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidDcaSnapshot(data) {
+      return data.keys().hasAll(['date', 'score', 'mayer', 'rsi14', 'drawdownPct', 'fearGreed', 'priceBrl', 'updatedAt']) &&
+        data.keys().hasOnly(['date', 'score', 'mayer', 'rsi14', 'drawdownPct', 'fearGreed', 'priceBrl', 'updatedAt']) &&
+        data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.score is number && data.score >= 0 && data.score <= 100 &&
+        data.mayer is number && data.mayer >= 0 && data.mayer <= 20 &&
+        data.rsi14 is number && data.rsi14 >= 0 && data.rsi14 <= 100 &&
+        data.drawdownPct is number && data.drawdownPct >= -100 && data.drawdownPct <= 100 &&
+        data.fearGreed is number && data.fearGreed >= 0 && data.fearGreed <= 100 &&
+        data.priceBrl is number && data.priceBrl >= 0 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidAuthorizedUser(data) {
+      return data.keys().hasAll(['email', 'status', 'planType', 'expiresAt', 'source', 'updatedAt']) &&
+        data.keys().hasOnly(['email', 'name', 'status', 'planType', 'expiresAt', 'source', 'updatedAt']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        (!('name' in data) || (data.name is string && data.name.size() <= 120)) &&
+        data.status in ['active', 'expired'] &&
+        data.planType in ['annual', 'lifetime'] &&
+        data.expiresAt is string && data.expiresAt.size() <= 40 &&
+        data.source in ['manual', 'hotmart', 'kiwify', 'greenn'] &&
+        data.updatedAt == request.time;
+    }
+
+    // ---- Startup connectivity check ----
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    // ---- Admin role markers (server/console managed only) ----
+    match /admins/{uid} {
+      allow get: if isVerified() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // ---- Public catalog data for authenticated users; writes strictly admin-only ----
+    match /exchanges/{exchangeId} {
+      allow get: if isVerified() && isValidId(exchangeId);
+      allow list: if isVerified() && resource.data.active in [true, false];
+      allow create: if isAdmin() && isValidId(exchangeId) && isValidExchange(incoming());
+      allow update: if isAdmin() && isValidId(exchangeId) && isValidExchange(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'tickerKey', 'makerFeePct', 'takerFeePct', 'spreadEstimatePct',
+          'withdrawFeeBtc', 'withdrawFeeBrlFixed', 'supportsLightning',
+          'lightningFeeSats', 'depositMethod', 'signupUrl', 'notes', 'active', 'order', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(exchangeId);
+    }
+
+    match /p2pPlatforms/{platformId} {
+      allow get: if isVerified() && isValidId(platformId);
+      allow list: if isVerified() && resource.data.active in [true, false];
+      allow create: if isAdmin() && isValidId(platformId) && isValidP2PPlatform(incoming());
+      allow update: if isAdmin() && isValidId(platformId) && isValidP2PPlatform(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'profileTag', 'privacyLevel', 'spreadPct', 'complexity',
+          'acceptsPix', 'noKyc', 'beginnerFriendly', 'paymentMethods', 'steps',
+          'officialUrl', 'active', 'order', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(platformId);
+    }
+
+    match /appConfig/{configId} {
+      allow get: if isVerified() && isValidId(configId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(configId) && configId == 'dca' && isValidDcaConfig(incoming());
+      allow update: if isAdmin() && isValidId(configId) && configId == 'dca' && isValidDcaConfig(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'weightMayer', 'weightRsi', 'weightDrawdown', 'weightFearGreed',
+          'zone1Label', 'zone1Mult', 'zone2Label', 'zone2Mult',
+          'zone3Label', 'zone3Mult', 'zone4Label', 'zone4Mult', 'zone4MultMax',
+          'weeklyMessage', 'weeklyMessageAuthor', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    match /dcaHistory/{dateId} {
+      allow get: if isVerified() && isValidId(dateId);
+      allow list: if isVerified() && resource.data.score >= 0;
+      allow create: if isAdmin() && isValidId(dateId) && isValidDcaSnapshot(incoming());
+      allow update: if isAdmin() && isValidId(dateId) && isValidDcaSnapshot(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'date', 'score', 'mayer', 'rsi14', 'drawdownPct', 'fearGreed', 'priceBrl', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(dateId);
+    }
+
+    // ---- Student access table (PII strictly isolated) ----
+    match /authorizedUsers/{emailKey} {
+      allow get: if isVerified() && isValidId(emailKey) && (
+        isAdmin() ||
+        resource == null ||
+        resource.data.email == request.auth.token.email
+      );
+      allow list: if isAdmin() && resource.data.status in ['active', 'expired'];
+      allow create: if isAdmin() && isValidId(emailKey) && isValidAuthorizedUser(incoming());
+      allow update: if isAdmin() && isValidId(emailKey) && isValidAuthorizedUser(incoming()) &&
+        incoming().email == existing().email &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'status', 'planType', 'expiresAt', 'source', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(emailKey);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Mestre do Bitcoin — Hub de Ferramentas",
+  "description": "Hub minimalista de ferramentas para soberania em Bitcoin da marca Discípulo de Satoshi: Radar das Corretora$, Fora do Radar (P2P) e DCA Turbo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
